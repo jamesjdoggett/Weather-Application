@@ -1,0 +1,12 @@
+﻿{% extends "weather/base.html" %}
+{% block title %}Create account · Weather{% endblock %}
+{% block content %}
+<main class="surface mx-auto mt-12 max-w-md p-6">
+  <h1 class="text-2xl font-semibold">Create account</h1>
+  <form method="post" class="auth-fields">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary mt-3">Create account</button>
+  </form>
+</main>
+{% endblock %}

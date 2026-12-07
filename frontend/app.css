@@ -1,0 +1,17 @@
+@import "tailwindcss" source(none);
+@source "../weather/templates";
+@source "../weather/static/weather/dashboard.js";
+@plugin "daisyui" {
+  themes: night --default;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, #map:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+[hidden] { display: none !important; }
+body { font-family: "Segoe UI", system-ui, sans-serif; background: #10192a; }
+.surface { border: 1px solid #2c3d55; background: #172439; border-radius: 1rem; }
+.hero-weather { background: linear-gradient(115deg, #213f62, #152841 75%); }
+#map { height: 23rem; border-radius: .75rem; isolation: isolate; }
+.auth-fields input { display: block; width: 100%; border: 1px solid #59718e; border-radius: .45rem; padding: .5rem; }
+.auth-fields p { margin-block: .75rem; }
+.auth-fields .errorlist { color: #fda4af; }
+.auth-fields .helptext { color: #c3cee1; font-size: .875rem; }

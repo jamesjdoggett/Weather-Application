@@ -1,0 +1,13 @@
+﻿{% extends "weather/base.html" %}
+{% block title %}Sign in · Weather{% endblock %}
+{% block content %}
+<main class="surface mx-auto mt-12 max-w-md p-6">
+  <h1 class="text-2xl font-semibold">Sign in</h1>
+  <form method="post" class="auth-fields">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary mt-3">Sign in</button>
+  </form>
+</main>
+{% endblock %}

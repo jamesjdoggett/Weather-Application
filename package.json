@@ -1,0 +1,14 @@
+{
+  "name": "weather-application",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i frontend/app.css -o weather/static/weather/build/app.css --minify && node frontend/build.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "daisyui": "^5.0.0",
+    "chart.js": "^4.5.0",
+    "leaflet": "^1.9.4"
+  }
+}

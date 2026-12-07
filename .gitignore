@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Weather application builds and local caches
+/node_modules/
+/.npm-cache/
+/.uv-cache/
+/weather/static/weather/build/
+/staticfiles/

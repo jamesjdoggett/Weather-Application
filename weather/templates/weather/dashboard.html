@@ -1,0 +1,89 @@
+{% extends "weather/base.html" %}
+{% load static %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'weather/build/leaflet.css' %}">
+<script defer src="{% static 'weather/build/chart.js' %}"></script>
+<script defer src="{% static 'weather/build/leaflet.js' %}"></script>
+<script defer src="{% static 'weather/dashboard.js' %}"></script>
+{% endblock %}
+{% block content %}
+<main id="dashboard" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" class="mx-auto max-w-6xl space-y-6 px-5 py-8">
+  <section aria-labelledby="dashboard-title">
+    <h1 id="dashboard-title" class="mb-4 text-3xl font-semibold tracking-tight">Weather dashboard</h1>
+    <div class="surface p-4">
+      <form id="search" class="flex flex-wrap items-end gap-3">
+        {% csrf_token %}
+        <label class="grid gap-1 text-sm">Search by
+          <select id="kind" class="select"><option value="city">City</option><option value="postal">ZIP / postal code</option></select>
+        </label>
+        <label class="grid min-w-48 flex-1 gap-1 text-sm">Location
+          <input id="query" class="input w-full" required maxlength="150" placeholder="e.g. Chicago">
+        </label>
+        <button class="btn btn-primary">Search</button>
+        <button id="locate" type="button" class="btn btn-outline">Use my location</button>
+        <label class="grid gap-1 text-sm">Temperature
+          <select id="unit" class="select">
+            <option value="F" {% if unit == 'F' %}selected{% endif %}>°F</option>
+            <option value="C" {% if unit == 'C' %}selected{% endif %}>°C</option>
+          </select>
+        </label>
+      </form>
+      <p id="status" class="mt-3 text-sm text-slate-300" role="status">Search for a location or select a point on the map.</p>
+      <button id="retry" type="button" class="btn btn-sm btn-outline mt-2" hidden>Retry weather</button>
+      <ul id="matches" class="mt-3 flex flex-wrap gap-2" aria-label="Matching locations"></ul>
+    </div>
+  </section>
+  <section id="current" class="surface hero-weather p-6" aria-labelledby="location" hidden>
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <p class="text-sm font-medium text-sky-200">Current weather</p>
+        <h2 id="location" class="mt-1 text-3xl font-semibold"></h2>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="refresh" type="button" class="btn btn-sm btn-outline">Refresh weather</button>
+        <button id="clear" type="button" class="btn btn-sm btn-ghost">Clear location</button>
+        {% if user.is_authenticated %}<button id="save" type="button" class="btn btn-sm btn-outline">Save location</button>{% endif %}
+      </div>
+    </div>
+    <p id="temperature" class="my-2 text-6xl font-light tracking-tight"></p>
+    <p id="description" class="capitalize text-sky-100"></p>
+    <p id="observed" class="mt-1 text-sm text-slate-300"></p>
+    <dl id="metrics" class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4"></dl>
+  </section>
+  <section id="forecast" class="surface p-5" aria-labelledby="forecast-title" hidden>
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <h2 id="forecast-title" class="text-xl font-semibold">Five-day forecast</h2>
+      <label class="grid gap-1 text-sm">Day
+        <select id="forecast-day" class="select"></select>
+      </label>
+    </div>
+    <p id="forecast-empty" class="text-sm text-slate-300" hidden>Forecast intervals unavailable.</p>
+    <div class="relative h-64"><canvas id="chart" role="img" aria-label="Temperature and precipitation forecast. Data is available in the table below."></canvas></div>
+    <details class="mt-4">
+      <summary class="cursor-pointer text-sm">Forecast details</summary>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead><tr><th scope="col">Local time</th><th scope="col">Temperature</th><th scope="col">Conditions</th><th scope="col">Precipitation</th></tr></thead>
+          <tbody id="forecast-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
+    <section class="surface p-5" aria-labelledby="map-title">
+      <h2 id="map-title" class="mb-3 text-xl font-semibold">Explore the map</h2>
+      <p id="map-location" class="mb-3 text-sm text-slate-300">No location selected. Use search to select a location without the map.</p>
+      <div id="map" aria-label="Interactive location map" aria-describedby="map-location"></div>
+    </section>
+    <section class="surface p-5" aria-labelledby="saved-title">
+      <h2 id="saved-title" class="mb-3 text-xl font-semibold">Saved locations</h2>
+      {% if user.is_authenticated %}
+        <p id="saved-empty" class="text-sm text-slate-300">No saved locations yet.</p>
+        <ul id="saved" class="space-y-2"></ul>
+      {% else %}
+        <p class="text-sm text-slate-300"><a class="link" href="{% url 'login' %}">Sign in</a> to save locations.</p>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}
